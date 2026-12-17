@@ -19,7 +19,15 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Quick Shop"
+    },
+    "plugins": [
+      [
+        "@stripe/stripe-react-native",
+        {}
+      ]
+    ]
   }
 }

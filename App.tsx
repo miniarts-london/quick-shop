@@ -1,20 +1,64 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
+import { CartProvider, useCart } from './src/CartContext'
+import ProductListScreen from './src/ProductListScreen'
+import ProductDetailScreen from './src/ProductDetailScreen'
+import CartScreen from './src/CartScreen'
+import { StripeProvider } from './src/payments'
+
+type Screen =
+  | { name: 'list' }
+  | { name: 'detail'; productId: number }
+  | { name: 'cart' }
+
+function Shop() {
+  const [screen, setScreen] = useState<Screen>({ name: 'list' })
+  const { itemCount } = useCart()
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.header}>
+        {screen.name !== 'list' ? (
+          <Pressable onPress={() => setScreen({ name: 'list' })}>
+            <Text style={styles.headerButton}>‹ Shop</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.title}>Shop</Text>
+        )}
+        <Pressable onPress={() => setScreen({ name: 'cart' })}>
+          <Text style={styles.headerButton}>Cart ({itemCount})</Text>
+        </Pressable>
+      </View>
+
+      {screen.name === 'list' && (
+        <ProductListScreen onSelect={(productId) => setScreen({ name: 'detail', productId })} />
+      )}
+      {screen.name === 'detail' && <ProductDetailScreen productId={screen.productId} />}
+      {screen.name === 'cart' && <CartScreen />}
+    </SafeAreaView>
+  )
+}
 
 export default function App() {
+  const publishableKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+  
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+    <SafeAreaProvider>
+      <StripeProvider publishableKey={publishableKey ?? ''}> 
+        <CartProvider>
+          <StatusBar style="auto" />
+          <Shop />
+        </CartProvider>
+      </StripeProvider>
+    </SafeAreaProvider>
+  )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+  safe: { flex: 1, backgroundColor: '#f6f6f6' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#e5e5e5' },
+  title: { fontSize: 20, fontWeight: '700' },
+  headerButton: { fontSize: 16, fontWeight: '600' },
+})

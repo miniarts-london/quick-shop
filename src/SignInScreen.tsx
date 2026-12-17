@@ -1,0 +1,78 @@
+import { useState } from 'react'
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { supabase } from './supabase'
+
+export default function SignInScreen() {
+  const [email, onChangeEmail] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [code, setCode] = useState('')
+
+  const handleSubmitEmail = async () => {
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase() })
+    if (error) {
+      Alert.alert('Error', error.message)
+    } else {
+      setCodeSent(true)
+      Alert.alert('Success', 'Check your email for the login code.')
+    }
+  }
+
+  const handleVerifyCode = async () => {
+    const res = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' })
+    if (res.error) {
+      Alert.alert('Error', res.error.message)
+    } else {
+      Alert.alert('Success', 'You are now signed in.')
+    }
+  }
+
+  return (
+    (codeSent) ? (
+      <View style={styles.container}>
+        <Text style={styles.title}>We sent a code to {email}</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter code"
+          keyboardType="number-pad"
+          value={code}
+          onChangeText={setCode}
+        />
+        <Pressable onPress={()=>handleVerifyCode()} style={styles.orderButton}>
+          <Text style={styles.orderText}>Verify</Text>
+        </Pressable>
+        <Pressable onPress={()=>{setCodeSent(false)}} style={{marginTop: 12}}>
+          <Text style={styles.link}>Use a different email</Text>
+        </Pressable>
+      </View>
+    ): 
+    (
+      <View style={styles.container}>
+        <Text style={styles.title}>Sign in to place your order</Text>
+        <Text style={styles.subtitle}>We'll email you a code to check it's really you.</Text>
+        <TextInput
+          style={styles.input}
+          onChangeText={onChangeEmail}
+          value={email}
+          placeholder="Email"
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <Pressable onPress={()=>{handleSubmitEmail()}} style={styles.orderButton}>
+          <Text style={styles.orderText}>Sign in</Text>
+        </Pressable>
+      </View>
+    )
+  )
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 24, gap: 12 },
+  title: { fontSize: 20, fontWeight: '700' },
+  subtitle: { fontSize: 15, color: '#555' },
+  input: { height: 44, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 12, backgroundColor: '#fff' },
+  button: { backgroundColor: '#222', borderRadius: 10, padding: 14, alignItems: 'center' },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  link: { color: '#0a66c2', textAlign: 'center' },
+  orderText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  orderButton: { marginTop: 16, backgroundColor: '#222', borderRadius: 10, padding: 14, alignItems: 'center' },
+})
