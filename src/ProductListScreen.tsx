@@ -1,12 +1,22 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
-import { products, formatPrice } from './data'
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { formatPrice } from './data'
 import { useState } from 'react'
+import { useProducts } from './ProductsContext'
 
 type Props = { onSelect: (productId: number) => void }
 
 export default function ProductListScreen({ onSelect }: Props) {
+  const { products, loading, error, reload } = useProducts()
   const [filter, setFilter] = useState<'All' | 'Drinks' | 'Snacks' | 'Gear'>('All')
   const visibleProducts = products.filter((p) => filter === 'All' || p.category === filter)
+
+  if (loading) return <Text style={styles.missing}>Loading...</Text>
+  if (error) return (
+    <View style={{ padding: 24, alignItems: 'center' }}>
+      <Text>{error}</Text>
+      <Pressable onPress={reload}><Text>Try again</Text></Pressable>
+    </View>
+  )
 
   return (
     <>
@@ -25,7 +35,11 @@ export default function ProductListScreen({ onSelect }: Props) {
       columnWrapperStyle={styles.row}
       renderItem={({ item }) => (
         <Pressable style={styles.card} onPress={() => onSelect(item.id)}>
-          <Text style={styles.emoji}>{item.emoji}</Text>
+          {item.imageUrl ? (
+            <Image source={{ uri: item.imageUrl }} style={styles.photo} resizeMode="cover" />
+          ) : (
+            <Text style={styles.emoji}>{item.emoji}</Text>
+          )}
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.price}>{formatPrice(item.priceInPence)}</Text>
         </Pressable>
@@ -46,4 +60,6 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: 'row', justifyContent: 'center', marginVertical: 8 },
   filterButton: { padding: 8, backgroundColor: '#ddd', borderRadius: 8, margin: 4, alignItems: 'center' },
   filterActive: { backgroundColor: '#222', color: '#fff' },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: 8, marginBottom: 8 },
+  missing: { padding: 24, textAlign: 'center' },
 })

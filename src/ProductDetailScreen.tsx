@@ -1,18 +1,31 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { products, formatPrice } from './data'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { formatPrice } from './data'
 import { useCart } from './CartContext'
+import { useProducts } from './ProductsContext'
 
 type Props = { productId: number }
 
 export default function ProductDetailScreen({ productId }: Props) {
   const { addToCart } = useCart()
+  const { products, loading, error, reload } = useProducts()
   const product = products.find((p) => p.id === productId)
 
+  if (loading) return <Text style={styles.missing}>Loading...</Text>
+  if (error) return (
+    <View style={{ padding: 24, alignItems: 'center' }}>
+      <Text>{error}</Text>
+      <Pressable onPress={reload}><Text>Try again</Text></Pressable>
+    </View>
+  )
   if (!product) return <Text style={styles.missing}>Product not found</Text>
 
   return (
     <View style={styles.container}>
-      <Text style={styles.emoji}>{product.emoji}</Text>
+      {product.imageUrl ? (
+        <Image source={{ uri: product.imageUrl }} style={styles.photo} resizeMode="cover" />
+      ) : (
+        <Text style={styles.emoji}>{product.emoji}</Text>
+      )}
       <Text style={styles.name}>{product.name}</Text>
       <Text style={styles.price}>{formatPrice(product.priceInPence)}</Text>
       <Text style={styles.description}>{product.description}</Text>
@@ -32,4 +45,6 @@ const styles = StyleSheet.create({
   button: { backgroundColor: '#1a1a1a', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 10 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   missing: { padding: 24 },
+  photo: { width: 240, height: 240, borderRadius: 12, marginVertical: 16 },
+  marginVertical: { marginVertical: 16 },
 })

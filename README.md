@@ -23,6 +23,8 @@ Overview of the order:
 7. Card payments with Stripe (test mode)
 8. Publish the web version on Vercel (free)
 9. Products in a Supabase table (TODO 10)
+10. Product photos in Supabase Storage (TODO 11)
+11. Admin page to add, edit and delete products (TODO 12)
 
 ---
 
@@ -473,6 +475,102 @@ No new secrets are needed.
 
 ---
 
+## 10. Product photos (TODO 11)
+
+Photos live in Supabase **Storage** (file hosting), in a bucket called
+`product-images`. The `products` table just says which file belongs to which
+product. This section shows the photos in the app; section 11 adds an admin
+page for uploading them. Until then you can upload in the dashboard (10c).
+Do section 9 first.
+
+### 10a. Create the bucket and the photo column
+
+SQL Editor > New query > paste all of `supabase/product-images.sql` > **Run**.
+
+Check: **Storage** now shows a `product-images` bucket marked Public, and
+Table Editor > `products` has an empty `image_path` column.
+
+### 10b. Get the photos ready
+
+- Square photos look best (the app shows them as squares).
+- Make them small: about 800 x 800 pixels, JPEG or WebP, under 2 MB each
+  (the bucket refuses bigger files). On a Mac: open in **Preview** > Tools >
+  **Adjust Size**, then File > Export as JPEG.
+- Use simple file names with no spaces, e.g. `ceramic-mug.jpg`.
+
+### 10c. Upload them
+
+1. Supabase > **Storage** > `product-images` > **Upload files**, pick the photos.
+2. Table Editor > `products`: in each row, type the file name into
+   `image_path`, exactly as uploaded (e.g. `ceramic-mug.jpg`).
+3. Check one: Storage > click the file > **Get URL** and open it in a browser.
+
+Products with an empty `image_path` keep showing their emoji, so you can add
+photos one at a time.
+
+### 10d. App code and test
+
+Write TODOs 11a to 11c (start in `src/ProductsContext.tsx`), then reload the
+app (press **r** in the Expo terminal). No new packages are needed.
+
+If a photo doesn't show: check the file name in `image_path` matches exactly
+(capital letters count), and that the image has a width and height in its style.
+
+To change a photo later, upload the new file and update `image_path`. Uploading
+a new file with the SAME name may keep showing the old photo for a while,
+because phones and browsers cache images, so a new name is simpler.
+
+---
+
+## 11. Admin page: add, edit and delete products (TODO 12)
+
+A screen in the app that lists your products, each with **Edit** and
+**Delete**, and a form (name, price, category, description, photo) for adding
+a new product or editing one. Saving uploads any new photo to Storage and
+updates the table, and the shop shows it straight away, on the phone too. Use it in the browser (`npx expo start`, press **w**, or your Vercel
+site). Do sections 9 and 10 first.
+
+### 11a. Admin rules
+
+1. Open `supabase/admin.sql` and change `you@example.com` to the email you
+   sign in to the app with.
+2. SQL Editor > New query > paste it > **Run**.
+3. Check: Table Editor shows an `admins` table with your email.
+
+This makes an admin list and lets only those emails add, edit or delete
+products and photos. Everyone else can still only read.
+
+### 11b. Install the photo picker
+
+On your Mac, in the project folder:
+
+```bash
+npx expo install expo-image-picker
+```
+
+### 11c. App code and test
+
+Write TODOs 12a to 12h (start in `src/AdminScreen.tsx`).
+
+1. `npx expo start`, press **w**, click **Admin**, sign in with your email code.
+2. Add a product with a photo and press **Add product**.
+3. Check: Storage > `product-images` has the photo, Table Editor > `products`
+   has the row, and the shop list shows it (on the phone too, after pressing
+   **r**).
+4. **Edit** a product: change its price and photo, press **Save changes**.
+   The shop shows the new price and photo, and the old photo file is gone
+   from Storage.
+5. **Delete** a test product: it disappears from the list, the shop and
+   Storage.
+6. Sign in with a different email: the admin page should refuse you.
+
+If saving says **row-level security**: the email you signed in with isn't in
+the `admins` table (check for capital letters and spaces).
+If it says the file is **too large**: the bucket takes up to 2 MB. Shrink the
+photo first (see 10b).
+
+---
+
 ## Later: email real customers
 
 1. Get a domain you own.
@@ -499,6 +597,8 @@ No new secrets are needed.
 - [ ] `npx expo install react-dom react-native-web @expo/metro-runtime`, `npm run build:web` works
 - [ ] Code on GitHub (no `.env.local`, no secret keys), Vercel project with the `EXPO_PUBLIC_` variables
 - [ ] `products.sql` run; `payment-sheet` and `order-email` redeployed after TODO 10f/10g
+- [ ] `product-images.sql` run; photos uploaded to `product-images`; `image_path` filled in
+- [ ] `admin.sql` run with your email; `npx expo install expo-image-picker`
 
 ---
 
@@ -519,10 +619,11 @@ No new secrets are needed.
 8. Card payments with Stripe: TODOs 8a to 8g (section 7 above).
 9. Web version: TODO 9 in `src/CartScreen.tsx` (alerts that work in a browser), then publish it on Vercel (section 8 above).
 10. Products in a Supabase table: TODOs 10a to 10g (section 9 above).
+11. Product photos: TODOs 11a to 11c (section 10 above).
+12. Admin page to add, edit and delete products with photos: TODOs 12a to 12h (section 11 above).
 
 ### Then, if you want more
 
 - Search box on the list screen.
 - Keep the cart when the app closes (AsyncStorage).
-- Replace the emoji with real images.
 - Swap the simple screen switch in `App.tsx` for React Navigation or Expo Router.

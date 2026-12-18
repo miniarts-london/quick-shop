@@ -4,7 +4,7 @@
 // Code: supabase/functions/order-email/index.ts (deployed via the dashboard editor)
 
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { products, formatPrice } from './data'
+import { formatPrice } from './data'
 import { useCart } from './CartContext'
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
@@ -12,10 +12,12 @@ import type { Session } from '@supabase/supabase-js'
 import SignInScreen from './SignInScreen'
 import { useStripe } from './payments'
 import { showAlert } from './alert'
+import { useProducts } from './ProductsContext'
 
 export default function CartScreen() {
   const { clearCart, lines, removeFromCart } = useCart()
   const { initPaymentSheet, presentPaymentSheet } = useStripe()
+  const { products, loading, error, reload } = useProducts()
   const [sending, setSending] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
 

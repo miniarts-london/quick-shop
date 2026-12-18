@@ -7,12 +7,15 @@ import ProductListScreen from './src/ProductListScreen'
 import ProductDetailScreen from './src/ProductDetailScreen'
 import CartScreen from './src/CartScreen'
 import { StripeProvider } from './src/payments'
+import { ProductsProvider } from './src/ProductsContext'
+import AdminScreen from './src/AdminScreen'
 
 type Screen =
   | { name: 'list' }
   | { name: 'detail'; productId: number }
   | { name: 'cart' }
-
+  | { name: 'admin' }
+  
 function Shop() {
   const [screen, setScreen] = useState<Screen>({ name: 'list' })
   const { itemCount } = useCart()
@@ -27,9 +30,14 @@ function Shop() {
         ) : (
           <Text style={styles.title}>Shop</Text>
         )}
-        <Pressable onPress={() => setScreen({ name: 'cart' })}>
-          <Text style={styles.headerButton}>Cart ({itemCount})</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 16 }}>
+          <Pressable onPress={() => setScreen({ name: 'admin' })}>
+            <Text style={styles.headerButton}>Admin</Text>
+          </Pressable>
+          <Pressable onPress={() => setScreen({ name: 'cart' })}>
+            <Text style={styles.headerButton}>Cart ({itemCount})</Text>
+          </Pressable>
+        </View>
       </View>
 
       {screen.name === 'list' && (
@@ -37,6 +45,7 @@ function Shop() {
       )}
       {screen.name === 'detail' && <ProductDetailScreen productId={screen.productId} />}
       {screen.name === 'cart' && <CartScreen />}
+      {screen.name === 'admin' && <AdminScreen />}
     </SafeAreaView>
   )
 }
@@ -47,10 +56,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StripeProvider publishableKey={publishableKey ?? ''}> 
-        <CartProvider>
-          <StatusBar style="auto" />
-          <Shop />
-        </CartProvider>
+        <ProductsProvider>
+          <CartProvider>
+            <StatusBar style="auto" />
+            <Shop />
+          </CartProvider>
+        </ProductsProvider>
       </StripeProvider>
     </SafeAreaProvider>
   )
