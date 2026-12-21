@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Heart, House, Search, ShoppingCart, type LucideIcon } from 'lucide-react-native'
-import { colors } from '../theme'
+import { colors } from '../../shared/theme'
 
 // 'admin' (the Account screen) has no tab: it opens from the Account button in the header.
 export type Tab = 'list' | 'search' | 'favourites' | 'cart' | 'admin'

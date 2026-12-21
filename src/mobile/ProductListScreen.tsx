@@ -1,13 +1,13 @@
 import { FlatList, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { ChevronDown, Search, X } from 'lucide-react-native'
-import { formatPrice, type Product } from './data'
+import { formatPrice, type Product } from '../shared/data'
 import { useEffect, useState } from 'react'
-import { useProducts } from './ProductsContext'
-import { useCart } from './CartContext'
-import QuantityStepper from './components/QuantityStepper'
+import { useProducts } from '../shared/ProductsContext'
+import { useCart } from '../shared/CartContext'
+import QuantityStepper from '../shared/components/QuantityStepper'
 import AccountButton from './components/AccountButton'
 import { HeartIcon } from './components/icons'
-import { cardShadow, colors, serif } from './theme'
+import { cardShadow, colors, serif } from '../shared/theme'
 
 type Filter = 'All' | 'Drinks' | 'Snacks' | 'Gear'
 type Sort = 'default' | 'a-z' | 'price'
@@ -72,12 +72,12 @@ export default function ProductListScreen({ mode, onSelect, favorites, onToggleF
 
         {mode === 'favourites' && <Text style={styles.title}>Favourites</Text>}
 
-        {/* The new Figma design has no category chips. Uncomment to bring them back.
+        {/* Category filter */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           {(['All', 'Drinks', 'Snacks', 'Gear'] as const).map((c) => (
             <Chip key={c} label={c} active={filter === c} onPress={() => setFilter(c)} />
           ))}
-        </ScrollView> */}
+        </ScrollView>
       </View>
 
       <FlatList
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   chipRow: { gap: 12, paddingRight: 16, alignItems: 'center' },
   chipDivider: { width: 1, height: 24, backgroundColor: colors.border },
-  chip: { minHeight: 44, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
+  chip: { minHeight: 36, borderRadius: 18, paddingHorizontal: 16, justifyContent: 'center' },
   chipActive: { backgroundColor: colors.green },
   chipIdle: { borderWidth: 1, borderColor: colors.border },
   chipText: { fontSize: 14, letterSpacing: -0.14, color: '#000' },

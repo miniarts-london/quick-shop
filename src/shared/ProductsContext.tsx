@@ -1,4 +1,4 @@
-// TODO 10: load the products from Supabase instead of src/data.ts.
+// TODO 10: load the products from Supabase instead of src/shared/data.ts.
 //
 // Run supabase/products.sql first (README.md section 9).
 //
@@ -13,7 +13,7 @@
 // That way the rest of the app doesn't change at all.
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
-import type { Product } from './data'
+import { isExternalImage, type Product } from './data'
 import { supabase } from './supabase'
 
 type ProductsValue = {
@@ -47,8 +47,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       } else {
         const withImages = data.map((row) => ({
           ...row,   // keep id, name, price, imagePath...
-          imageUrl: row.imagePath ? supabase.storage.from('product-images').getPublicUrl(row.imagePath).data.publicUrl 
-          : undefined,   // no photo, so the emoji is used
+          imageUrl: !row.imagePath
+            ? undefined // no photo, so the emoji is used
+            : isExternalImage(row.imagePath)
+              ? row.imagePath // a full link (demo products): use it as it is
+              : supabase.storage.from('product-images').getPublicUrl(row.imagePath).data.publicUrl,
         }))
         setProducts(withImages as Product[])
       }

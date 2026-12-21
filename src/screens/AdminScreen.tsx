@@ -22,12 +22,12 @@
 import { useEffect, useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { Session } from '@supabase/supabase-js'
-import { formatPrice, type Category, type Product } from './data'
-import { supabase } from './supabase'
-import { useProducts } from './ProductsContext'
+import { formatPrice, isExternalImage, type Category, type Product } from '../shared/data'
+import { supabase } from '../shared/supabase'
+import { useProducts } from '../shared/ProductsContext'
 import SignInScreen from './SignInScreen'
 import * as ImagePicker from 'expo-image-picker'
-import { showAlert } from './alert'
+import { showAlert } from '../shared/alert'
 
 const categories: Category[] = ['Drinks', 'Snacks', 'Gear']
 
@@ -138,7 +138,7 @@ export default function AdminScreen() {
   //      When ADDING (editingId === null) a photo is required too. When editing
   //      it isn't (no new photo = keep the old one).
   //      If anything's wrong: showAlert('Missing info', '...') and return.
-  //      (import { showAlert } from './alert', which works in the browser too.)
+  //      (import { showAlert } from '../shared/alert', which works in the browser too.)
 
   const saveProduct = async () => {
     if (!name.trim()) {
@@ -191,7 +191,8 @@ export default function AdminScreen() {
         return
       }
 
-      if (editingId !== null && newPath && editingProduct?.imagePath) {
+      // Demo products link to photos elsewhere: nothing to delete from Storage.
+      if (editingId !== null && newPath && editingProduct?.imagePath && !isExternalImage(editingProduct.imagePath)) {
         await supabase.storage.from('product-images').remove([editingProduct.imagePath])
       }
 
@@ -256,7 +257,7 @@ export default function AdminScreen() {
         showAlert('Error', res.error.message)
         return
       }
-      if (_p.imagePath) {
+      if (_p.imagePath && !isExternalImage(_p.imagePath)) {
         await supabase.storage.from('product-images').remove([_p.imagePath])
       }
       if (editingId === _p.id) resetForm()

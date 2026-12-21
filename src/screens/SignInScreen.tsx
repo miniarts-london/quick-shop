@@ -1,9 +1,15 @@
 import { useState } from 'react'
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { supabase } from './supabase'
-import { colors } from './theme'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { supabase } from '../shared/supabase'
+import { colors } from '../shared/theme'
+import { showAlert } from '../shared/alert' // Alert.alert does nothing on the web; showAlert works everywhere
 
-export default function SignInScreen() {
+type Props = { title?: string; subtitle?: string }
+
+export default function SignInScreen({
+  title = 'Sign in to place your order',
+  subtitle = "We'll email you a code to check it's really you.",
+}: Props) {
   const [email, onChangeEmail] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [code, setCode] = useState('')
@@ -11,19 +17,19 @@ export default function SignInScreen() {
   const handleSubmitEmail = async () => {
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase() })
     if (error) {
-      Alert.alert('Error', error.message)
+      showAlert('Error', error.message)
     } else {
       setCodeSent(true)
-      Alert.alert('Success', 'Check your email for the login code.')
+      showAlert('Success', 'Check your email for the login code.')
     }
   }
 
   const handleVerifyCode = async () => {
     const res = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' })
     if (res.error) {
-      Alert.alert('Error', res.error.message)
+      showAlert('Error', res.error.message)
     } else {
-      Alert.alert('Success', 'You are now signed in.')
+      showAlert('Success', 'You are now signed in.')
     }
   }
 
@@ -48,8 +54,8 @@ export default function SignInScreen() {
     ): 
     (
       <View style={styles.container}>
-        <Text style={styles.title}>Sign in to place your order</Text>
-        <Text style={styles.subtitle}>We'll email you a code to check it's really you.</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
         <TextInput
           style={styles.input}
           onChangeText={onChangeEmail}

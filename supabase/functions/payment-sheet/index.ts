@@ -25,7 +25,7 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
   httpClient: Stripe.createFetchHttpClient(), // Edge Functions use fetch, not Node's http
 })
 
-// The server's own price list, in pence. Copy the prices from src/data.ts.
+// The server's own price list, in pence. Copy the prices from src/shared/data.ts.
 // (Later, when products live in a Supabase table, read them from there instead.)
 //
 // TODO 10f: read the prices from the `products` table instead of this map.

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
 import { UserRound } from 'lucide-react-native'
-import { colors } from '../theme'
+import { colors } from '../../shared/theme'
 
 type Props = {
   active?: boolean // true while the Account screen is open

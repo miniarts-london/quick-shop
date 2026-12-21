@@ -11,7 +11,7 @@ export type Product = {
   imagePath?: string
 }
 
-// TODO 10e: once the products load from Supabase (src/ProductsContext.tsx),
+// TODO 10e: once the products load from Supabase (src/shared/ProductsContext.tsx),
 // delete this array. The same 8 products are seeded by supabase/products.sql.
 // export const products: Product[] = [
 //   { id: 1, name: 'Flat white beans', priceInPence: 899, category: 'Drinks', emoji: '☕', description: 'Medium roast, 250g. Chocolate and hazelnut notes.' },
@@ -23,6 +23,12 @@ export type Product = {
 //   { id: 7, name: 'Sparkling water', priceInPence: 199, category: 'Drinks', emoji: '💧', description: 'Six bottles, 330ml each.' },
 //   { id: 8, name: 'Salted almonds', priceInPence: 425, category: 'Snacks', emoji: '🥜', description: 'Roasted and lightly salted, 200g.' },
 // ]
+
+// image_path can be a file in the product-images bucket ('1712.jpg') or a full
+// link to a photo elsewhere (the demo products in supabase/demo-products.sql).
+export function isExternalImage(path: string): boolean {
+  return /^https?:\/\//.test(path)
+}
 
 export function formatPrice(pence: number): string {
   return `£${(pence / 100).toFixed(2)}`

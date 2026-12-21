@@ -1,8 +1,8 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { formatPrice } from './data'
-import { useCart } from './CartContext'
-import { useProducts } from './ProductsContext'
-import { colors, serif } from './theme'
+import { formatPrice } from '../shared/data'
+import { useCart } from '../shared/CartContext'
+import { useProducts } from '../shared/ProductsContext'
+import { colors, serif } from '../shared/theme'
 
 type Props = { productId: number }
 

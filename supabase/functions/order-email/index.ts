@@ -22,7 +22,7 @@
 import { withSupabase } from 'npm:@supabase/server@1'
 
 
-// Product names live in the app (src/data.ts), which this function can't import.
+// Product names live in the app (src/shared/data.ts), which this function can't import.
 // A small id -> name map is enough for the emails. Copy the names over.
 //
 // TODO 10g: read the names from the `products` table instead of this map.

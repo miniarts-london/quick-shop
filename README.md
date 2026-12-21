@@ -77,7 +77,7 @@ because env values are only read when Expo starts.
        EXPO_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
-`src/supabase.ts` reads these. If they're missing, the app shows
+`src/shared/supabase.ts` reads these. If they're missing, the app shows
 "Missing Supabase settings".
 
 ---
@@ -335,12 +335,12 @@ just click the link.
 What's different on the web:
 
 - **No card payments.** Stripe's React Native library only works on phones.
-  The app imports Stripe through `src/payments.ts`, and on the web Expo uses
-  `src/payments.web.ts` instead, which shows "Card payments work in the mobile
+  The app imports Stripe through `src/shared/payments.ts`, and on the web Expo uses
+  `src/shared/payments.web.ts` instead, which shows "Card payments work in the mobile
   app". (Files ending in `.web.ts` are picked automatically for the web build.)
-- **Alert.alert does nothing in a browser.** `src/alert.ts` / `src/alert.web.ts`
+- **Alert.alert does nothing in a browser.** `src/shared/alert.ts` / `src/shared/alert.web.ts`
   give you `showAlert`, which works on both. Swapping it in is TODO 9 in
-  `src/CartScreen.tsx`.
+  `src/screens/CartScreen.tsx`.
 - **Sign-in codes only reach your own inbox** until you verify a domain in
   Resend (see "Later: email real customers"). So a recruiter can browse and
   fill a cart, but can't sign in and order. Say that in your portfolio blurb,
@@ -437,7 +437,7 @@ Want a nicer address? Project > **Settings > Domains**: you can change the
 
 ## 9. Products in a Supabase table (TODO 10)
 
-The products move out of `src/data.ts` into a `products` table, so you can
+The products move out of `src/shared/data.ts` into a `products` table, so you can
 change prices or add products in the dashboard without updating the app.
 Everyone can read the table; nobody can change it from the app.
 
@@ -450,7 +450,7 @@ Everyone can read the table; nobody can change it from the app.
 
 ### 9b. App code
 
-Write TODOs 10a to 10e (start in `src/ProductsContext.tsx`). No new packages
+Write TODOs 10a to 10e (start in `src/shared/ProductsContext.tsx`). No new packages
 are needed. Run `npx tsc --noEmit` when you're done.
 
 ### 9c. Update both Edge Functions
@@ -510,7 +510,7 @@ photos one at a time.
 
 ### 10d. App code and test
 
-Write TODOs 11a to 11c (start in `src/ProductsContext.tsx`), then reload the
+Write TODOs 11a to 11c (start in `src/shared/ProductsContext.tsx`), then reload the
 app (press **r** in the Expo terminal). No new packages are needed.
 
 If a photo doesn't show: check the file name in `image_path` matches exactly
@@ -550,7 +550,7 @@ npx expo install expo-image-picker
 
 ### 11c. App code and test
 
-Write TODOs 12a to 12h (start in `src/AdminScreen.tsx`).
+Write TODOs 12a to 12h (start in `src/screens/AdminScreen.tsx`).
 
 1. `npx expo start`, press **w**, click **Admin**, sign in with your email code.
 2. Add a product with a photo and press **Add product**.
@@ -606,18 +606,18 @@ photo first (see 10b).
 
 ### Starter tasks
 
-1. `src/ProductListScreen.tsx`: add category filter buttons (All, Drinks, Snacks, Gear). Use `useState`, then filter `products`.
-2. `src/CartScreen.tsx`: work out the cart total and show it. Use `reduce`.
-3. `src/CartContext.tsx`: write `removeFromCart` (lower the quantity by one, remove the line at 0).
+1. `src/mobile/ProductListScreen.tsx`: add category filter buttons (All, Drinks, Snacks, Gear). Use `useState`, then filter `products`.
+2. `src/screens/CartScreen.tsx`: work out the cart total and show it. Use `reduce`.
+3. `src/shared/CartContext.tsx`: write `removeFromCart` (lower the quantity by one, remove the line at 0).
 
 ### Next tasks
 
-4. `src/CartScreen.tsx`: save the order to Supabase (`supabase/orders.sql`).
-5. Email sign-in before ordering: run `supabase/auth.sql`, then TODO 5a (`src/supabase.ts`), 5b (`src/SignInScreen.tsx`), 5c (`src/CartScreen.tsx`).
+4. `src/screens/CartScreen.tsx`: save the order to Supabase (`supabase/orders.sql`).
+5. Email sign-in before ordering: run `supabase/auth.sql`, then TODO 5a (`src/shared/supabase.ts`), 5b (`src/screens/SignInScreen.tsx`), 5c (`src/screens/CartScreen.tsx`).
 6. Order confirmation emails to the shop and the customer: follow section 6 above (more detail in `supabase/order-emails-setup.md`), then TODOs 6a to 6f in `supabase/functions/order-email/index.ts`.
-7. `src/CartScreen.tsx`: confirm before placing the order.
+7. `src/screens/CartScreen.tsx`: confirm before placing the order.
 8. Card payments with Stripe: TODOs 8a to 8g (section 7 above).
-9. Web version: TODO 9 in `src/CartScreen.tsx` (alerts that work in a browser), then publish it on Vercel (section 8 above).
+9. Web version: TODO 9 in `src/screens/CartScreen.tsx` (alerts that work in a browser), then publish it on Vercel (section 8 above).
 10. Products in a Supabase table: TODOs 10a to 10g (section 9 above).
 11. Product photos: TODOs 11a to 11c (section 10 above).
 12. Admin page to add, edit and delete products with photos: TODOs 12a to 12h (section 11 above).

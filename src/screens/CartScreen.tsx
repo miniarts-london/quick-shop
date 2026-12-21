@@ -4,16 +4,16 @@
 // Code: supabase/functions/order-email/index.ts (deployed via the dashboard editor)
 
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { formatPrice } from './data'
-import { useCart } from './CartContext'
+import { formatPrice } from '../shared/data'
+import { useCart } from '../shared/CartContext'
 import { useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { supabase } from '../shared/supabase'
 import type { Session } from '@supabase/supabase-js'
 import SignInScreen from './SignInScreen'
-import { useStripe } from './payments'
-import { showAlert } from './alert'
-import { useProducts } from './ProductsContext'
-import { colors } from './theme'
+import { useStripe } from '../shared/payments'
+import { showAlert } from '../shared/alert'
+import { useProducts } from '../shared/ProductsContext'
+import { colors } from '../shared/theme'
 
 export default function CartScreen() {
   const { clearCart, lines, removeFromCart } = useCart()
