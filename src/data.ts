@@ -8,6 +8,7 @@ export type Product = {
   emoji: string
   description: string
   imageUrl?: string
+  imagePath?: string
 }
 
 // TODO 10e: once the products load from Supabase (src/ProductsContext.tsx),

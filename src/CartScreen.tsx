@@ -13,6 +13,7 @@ import SignInScreen from './SignInScreen'
 import { useStripe } from './payments'
 import { showAlert } from './alert'
 import { useProducts } from './ProductsContext'
+import { colors } from './theme'
 
 export default function CartScreen() {
   const { clearCart, lines, removeFromCart } = useCart()
@@ -161,9 +162,9 @@ const styles = StyleSheet.create({
   empty: { padding: 24, fontSize: 16 },
   line: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#e5e5e5', gap: 8 },
   lineName: { flex: 1, fontSize: 15 },
-  remove: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#eee', alignItems: 'center', justifyContent: 'center' },
-  removeText: { fontSize: 20, lineHeight: 22 },
-  orderButton: { marginTop: 16, backgroundColor: '#222', borderRadius: 10, padding: 14, alignItems: 'center' },
+  remove: { width: 32, height: 32, borderRadius: 8, backgroundColor: colors.greenTint, alignItems: 'center', justifyContent: 'center' },
+  removeText: { fontSize: 20, lineHeight: 22, color: colors.greenDark },
+  orderButton: { marginTop: 16, backgroundColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
   orderText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   total: { fontSize: 18, fontWeight: '700', textAlign: 'right', paddingTop: 16 },
 })

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { supabase } from './supabase'
+import { colors } from './theme'
 
 export default function SignInScreen() {
   const [email, onChangeEmail] = useState('')
@@ -70,9 +71,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700' },
   subtitle: { fontSize: 15, color: '#555' },
   input: { height: 44, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 12, backgroundColor: '#fff' },
-  button: { backgroundColor: '#222', borderRadius: 10, padding: 14, alignItems: 'center' },
+  button: { backgroundColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link: { color: '#0a66c2', textAlign: 'center' },
   orderText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  orderButton: { marginTop: 16, backgroundColor: '#222', borderRadius: 10, padding: 14, alignItems: 'center' },
+  orderButton: { marginTop: 16, backgroundColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
 })

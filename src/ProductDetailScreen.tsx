@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { formatPrice } from './data'
 import { useCart } from './CartContext'
 import { useProducts } from './ProductsContext'
+import { colors, serif } from './theme'
 
 type Props = { productId: number }
 
@@ -39,10 +40,10 @@ export default function ProductDetailScreen({ productId }: Props) {
 const styles = StyleSheet.create({
   container: { padding: 24, alignItems: 'center' },
   emoji: { fontSize: 96, marginVertical: 16 },
-  name: { fontSize: 24, fontWeight: '700' },
-  price: { fontSize: 20, color: '#555', marginVertical: 8 },
-  description: { fontSize: 16, textAlign: 'center', marginBottom: 24 },
-  button: { backgroundColor: '#1a1a1a', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 10 },
+  name: { fontFamily: serif, fontSize: 28, letterSpacing: -0.48 },
+  price: { fontSize: 20, color: colors.green, marginVertical: 8 },
+  description: { fontSize: 16, textAlign: 'center', marginBottom: 24, color: colors.text700 },
+  button: { backgroundColor: colors.green, minHeight: 44, justifyContent: 'center', paddingHorizontal: 32, borderRadius: 12 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   missing: { padding: 24 },
   photo: { width: 240, height: 240, borderRadius: 12, marginVertical: 16 },
