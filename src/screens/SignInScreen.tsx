@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { supabase } from '../shared/supabase'
-import { colors } from '../shared/theme'
+import { cardShadow, colors } from '../shared/theme'
+import { useIsWide } from '../shared/useIsWide'
 import { showAlert } from '../shared/alert' // Alert.alert does nothing on the web; showAlert works everywhere
 
 type Props = { title?: string; subtitle?: string }
@@ -10,6 +11,11 @@ export default function SignInScreen({
   title = 'Sign in to place your order',
   subtitle = "We'll email you a code to check it's really you.",
 }: Props) {
+  const isWide = useIsWide()
+  // Full-width buttons on phones; on wide web screens they shrink to fit their text.
+  const fit = isWide && styles.fitButton
+  // Phones fill the screen; wide web screens get a narrow centred panel.
+  const panel = isWide && styles.panel
   const [email, onChangeEmail] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [code, setCode] = useState('')
@@ -35,7 +41,7 @@ export default function SignInScreen({
 
   return (
     (codeSent) ? (
-      <View style={styles.container}>
+      <View style={[styles.container, panel]}>
         <Text style={styles.title}>We sent a code to {email}</Text>
         <TextInput
           style={styles.input}
@@ -44,7 +50,7 @@ export default function SignInScreen({
           value={code}
           onChangeText={setCode}
         />
-        <Pressable onPress={()=>handleVerifyCode()} style={styles.orderButton}>
+        <Pressable onPress={()=>handleVerifyCode()} style={[styles.orderButton, fit]}>
           <Text style={styles.orderText}>Verify</Text>
         </Pressable>
         <Pressable onPress={()=>{setCodeSent(false)}} style={{marginTop: 12}}>
@@ -53,7 +59,7 @@ export default function SignInScreen({
       </View>
     ): 
     (
-      <View style={styles.container}>
+      <View style={[styles.container, panel]}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
         <TextInput
@@ -64,8 +70,14 @@ export default function SignInScreen({
           keyboardType="email-address"
           autoCapitalize="none"
         />
-        <Pressable onPress={()=>{handleSubmitEmail()}} style={styles.orderButton}>
+        <Pressable onPress={()=>{handleSubmitEmail()}} style={[styles.orderButton, fit]}>
           <Text style={styles.orderText}>Sign in</Text>
+        </Pressable>
+
+        <View style={styles.divider} />
+
+        <Pressable onPress={()=>{handleSubmitEmail()}} style={[styles.linkButton, fit]}>
+          <Text style={styles.linkButtonText}>Create account</Text>
         </Pressable>
       </View>
     )
@@ -74,6 +86,7 @@ export default function SignInScreen({
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12 },
+  panel: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 48, padding: 32, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: colors.border, ...cardShadow },
   title: { fontSize: 20, fontWeight: '700' },
   subtitle: { fontSize: 15, color: '#555' },
   input: { height: 44, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 12, backgroundColor: '#fff' },
@@ -82,4 +95,8 @@ const styles = StyleSheet.create({
   link: { color: '#0a66c2', textAlign: 'center' },
   orderText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   orderButton: { marginTop: 16, backgroundColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
+  linkButton: { marginTop: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
+  fitButton: { alignSelf: 'center', paddingHorizontal: 32 },
+  linkButtonText: { color: colors.green, fontSize: 16, fontWeight: '700' },
+  divider: { borderTopWidth: 1, borderColor: '#ccc', marginVertical: 16 },
 })
