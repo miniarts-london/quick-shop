@@ -9,7 +9,7 @@ type Props = { title?: string; subtitle?: string }
 
 export default function SignInScreen({
   title = 'Sign in to place your order',
-  subtitle = "We'll email you a code to check it's really you.",
+  subtitle = "Use your email and password.",//"We'll email you a code to check it's really you.",
 }: Props) {
   const isWide = useIsWide()
   // Full-width buttons on phones; on wide web screens they shrink to fit their text.
@@ -19,6 +19,8 @@ export default function SignInScreen({
   const [email, onChangeEmail] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [code, setCode] = useState('')
+  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn')
+  const [password, setPassword] = useState('')
 
   const handleSubmitEmail = async () => {
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase() })
@@ -27,6 +29,26 @@ export default function SignInScreen({
     } else {
       setCodeSent(true)
       showAlert('Success', 'Check your email for the login code.')
+    }
+  }
+
+  const handleSignUp = async () => {
+    const { error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password })
+    if (error) {
+      showAlert('Error', error.message)
+    } else {
+      showAlert('Success', 'Check your email for your code.')
+      // setMode('signIn')
+      setCodeSent(true)
+    }
+  }
+
+  const handleSignIn = async () => {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+    if (error) {
+      showAlert('Error', error.message)
+    } else {
+      showAlert('Success', 'You are now signed in.')
     }
   }
 
@@ -60,8 +82,8 @@ export default function SignInScreen({
     ): 
     (
       <View style={[styles.container, panel]}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={styles.title}>{mode === 'signIn' ? title : 'Sign up'}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         <TextInput
           style={styles.input}
           onChangeText={onChangeEmail}
@@ -70,15 +92,32 @@ export default function SignInScreen({
           keyboardType="email-address"
           autoCapitalize="none"
         />
-        <Pressable onPress={()=>{handleSubmitEmail()}} style={[styles.orderButton, fit]}>
-          <Text style={styles.orderText}>Sign in</Text>
+        <TextInput
+          style={styles.input}
+          onChangeText={setPassword}
+          value={password}
+          placeholder="Password"
+          keyboardType="default"
+          autoCapitalize="none"
+          secureTextEntry
+        />
+        <Pressable onPress={()=>{mode=== 'signIn' ? handleSignIn() : handleSignUp()}} style={[styles.orderButton, fit]}>
+          <Text style={styles.orderText}>{mode === 'signIn' ? 'Sign in' : 'Create account'}</Text>
         </Pressable>
 
         <View style={styles.divider} />
 
-        <Pressable onPress={()=>{handleSubmitEmail()}} style={[styles.linkButton, fit]}>
-          <Text style={styles.linkButtonText}>Create account</Text>
-        </Pressable>
+       {mode === 'signIn' && (
+          <Pressable onPress={()=>{setMode('signUp')}} style={[styles.linkButton, fit]}>
+            <Text style={styles.linkButtonText}>Create account</Text>
+          </Pressable>
+        )}
+
+        {mode === 'signUp' && (
+          <Pressable onPress={()=>{setMode('signIn')}} style={[styles.linkButton, fit]}>
+            <Text style={styles.linkButtonText}>Sign in</Text>
+          </Pressable>
+        )}
       </View>
     )
   )
