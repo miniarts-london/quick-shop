@@ -1,5 +1,5 @@
 import { FlatList, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { ChevronDown, Search, X } from 'lucide-react-native'
+import { ArrowUpDown, Search, X } from 'lucide-react-native'
 import { formatPrice, type Product } from '../shared/data'
 import { useEffect, useState } from 'react'
 import { useProducts } from '../shared/ProductsContext'
@@ -20,18 +20,20 @@ const SORTS: { value: Sort; label: string; a11y?: string }[] = [
 
 type Props = {
   mode: 'list' | 'search' | 'favourites'
+  initialFilter?: Filter // category chip selected when the screen opens
   onSelect: (productId: number) => void
   favorites: ReadonlySet<number>
   onToggleFavorite: (productId: number) => void
   bottomSpace: number // room under the list for the floating bottom nav
   onCloseSearch: () => void // the search box's cross button
   onOpenAccount: () => void // the Account button in the header
+  onGoHome: () => void // the logo: back to the landing page
 }
 
-export default function ProductListScreen({ mode, onSelect, favorites, onToggleFavorite, bottomSpace, onCloseSearch, onOpenAccount }: Props) {
+export default function ProductListScreen({ mode, initialFilter = 'All', onSelect, favorites, onToggleFavorite, bottomSpace, onCloseSearch, onOpenAccount, onGoHome }: Props) {
   const { products, loading, error, reload } = useProducts()
   const { lines, addToCart, removeFromCart } = useCart()
-  const [filter, setFilter] = useState<Filter>('All')
+  const [filter, setFilter] = useState<Filter>(initialFilter)
   const [sort, setSort] = useState<Sort>('default')
   const [searchTerm, setSearchTerm] = useState('')
 
@@ -62,17 +64,22 @@ export default function ProductListScreen({ mode, onSelect, favorites, onToggleF
   return (
     <>
       <View style={styles.subNav}>
+        {/* Equal-width side slots keep the logo centred: Sort on the left, Account on the right. */}
         <View style={styles.topRow}>
-          <Text style={styles.brand} accessibilityRole="header">miniarts</Text>
-          <View style={styles.headerActions}>
+          <View style={styles.side}>
             <SortMenu value={sort} onChange={setSort} />
+          </View>
+          <Pressable onPress={onGoHome} accessibilityRole="link" accessibilityLabel="miniarts, go to the shop home page">
+            <Text style={styles.brand}>miniarts</Text>
+          </Pressable>
+          <View style={[styles.side, styles.sideEnd]}>
             <AccountButton onPress={onOpenAccount} />
           </View>
         </View>
 
-        {mode === 'favourites' && <Text style={styles.title}>Favourites</Text>}
+        {/* {mode === 'favourites' && <Text style={styles.title}>Favourites</Text>} */}
 
-        {/* Category filter */}
+        {/* Category filter: scrolls sideways when there are more chips than fit. */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           {(['All', 'Drinks', 'Snacks', 'Gear'] as const).map((c) => (
             <Chip key={c} label={c} active={filter === c} onPress={() => setFilter(c)} />
@@ -164,10 +171,10 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (sort: Sort) => 
         accessibilityRole="button"
         accessibilityLabel={`Sort: ${current.a11y ?? current.label}`}
         accessibilityState={{ expanded: open }}
-        style={styles.sortButton}
+        style={({ pressed }) => [styles.sortButton, (pressed || open) && { backgroundColor: colors.greenTint }]}
       >
-        <Text style={styles.sortText}>Sort: {current.label}</Text>
-        <ChevronDown size={16} color="#000" />
+        <ArrowUpDown size={22} strokeWidth={open ? 2.25 : 1.75} color={open ? colors.greenDark : colors.text700} />
+        <Text style={[styles.sortLabel, { color: open ? colors.greenDark : colors.text700 }]}>Sort</Text>
       </Pressable>
       {open && (
         <View style={styles.sortMenu}>
@@ -260,26 +267,19 @@ const styles = StyleSheet.create({
     zIndex: 1,
     ...cardShadow,
   },
-  topRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  topRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
+  side: { flex: 1, alignItems: 'flex-start' },
+  sideEnd: { alignItems: 'flex-end' },
   brand: { fontSize: 22, fontWeight: '500', letterSpacing: -0.22, color: colors.green },
   sortWrap: { position: 'relative' },
-  sortButton: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: '#fff',
-  },
+  // Icon over a small label, matching the Account button on the other side.
+  sortButton: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 12 },
+  sortLabel: { fontSize: 12, lineHeight: 14, fontWeight: '500' },
   sortText: { fontSize: 14, color: '#000' },
   sortMenu: {
     position: 'absolute',
-    top: 48,
-    right: 0,
+    top: 52,
+    left: 0,
     minWidth: 160,
     paddingVertical: 4,
     borderWidth: 1,

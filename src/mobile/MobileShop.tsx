@@ -4,8 +4,10 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronLeft } from 'lucide-react-native'
 import { useCart } from '../shared/CartContext'
 import { colors } from '../shared/theme'
+import type { Category } from '../shared/data'
 import CartScreen from '../screens/CartScreen'
 import AccountScreen from '../screens/AccountScreen'
+import { HomeScreen } from './HomeScreen'
 import ProductListScreen from './ProductListScreen'
 import ProductDetailScreen from './ProductDetailScreen'
 import BottomNav, { NAV_HEIGHT, type Tab } from './components/BottomNav'
@@ -15,7 +17,8 @@ import AccountButton from './components/AccountButton'
 type Catalogue = 'list' | 'search' | 'favourites'
 
 type Screen =
-  | { name: Catalogue | 'cart' | 'admin' } // the bottom-nav tabs
+  | { name: 'home' | Catalogue | 'cart' | 'admin' } // home (launch + logo) and the bottom-nav tabs
+  | { name: 'list'; category: Category } // the Shop list opened from a home-screen category link
   | { name: 'detail'; productId: number; from: Catalogue }
 
 type Props = {
@@ -25,7 +28,7 @@ type Props = {
 
 // The phone layout: one screen at a time, with a floating bottom nav.
 export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite }: Props) {
-  const [screen, setScreen] = useState<Screen>({ name: 'list' })
+  const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const { itemCount } = useCart()
   const insets = useSafeAreaInsets()
 
@@ -40,22 +43,33 @@ export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite
       {/* The product list screens draw their own header (brand + sort), as in the Figma design. */}
       {!catalogue && (
       <View style={styles.header}>
-        {screen.name === 'detail' ? (
-          <Pressable
-            onPress={() => setScreen({ name: screen.from })}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            style={styles.iconButton}
-          >
-            <ChevronLeft size={28} color="#000" strokeWidth={1.5} />
-          </Pressable>
-        ) : (
-          <View style={styles.iconButton}>
-            <MenuIcon />
-          </View>
-        )}
-        <Text style={styles.brand}>miniarts</Text>
-        <AccountButton active={screen.name === 'admin'} onPress={() => setScreen({ name: 'admin' })} />
+        {/* Equal-width side slots keep the logo centred. */}
+        <View style={styles.side}>
+          {screen.name === 'detail' ? (
+            <Pressable
+              onPress={() => setScreen({ name: screen.from })}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              style={styles.iconButton}
+            >
+              <ChevronLeft size={28} color="#000" strokeWidth={1.5} />
+            </Pressable>
+          ) : (
+            <View style={styles.iconButton}>
+              {/* <MenuIcon /> */}
+            </View>
+          )}
+        </View>
+        <Pressable
+          onPress={() => setScreen({ name: 'home' })}
+          accessibilityRole="link"
+          accessibilityLabel="miniarts, go to the shop home page"
+        >
+          <Text style={styles.brand}>miniarts</Text>
+        </Pressable>
+        <View style={[styles.side, styles.sideEnd]}>
+          <AccountButton active={screen.name === 'admin'} onPress={() => setScreen({ name: 'admin' })} />
+        </View>
       </View>
       )}
 
@@ -63,13 +77,18 @@ export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite
         {catalogue && (
           <ProductListScreen
             mode={catalogue}
+            initialFilter={'category' in screen ? screen.category : 'All'}
             onSelect={(productId) => setScreen({ name: 'detail', productId, from: catalogue })}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
             bottomSpace={navSpace}
             onCloseSearch={() => setScreen({ name: 'list' })}
             onOpenAccount={() => setScreen({ name: 'admin' })}
+            onGoHome={() => setScreen({ name: 'home' })}
           />
+        )}
+        {screen.name === 'home' && (
+          <HomeScreen onPickCategory={(category) => setScreen({ name: 'list', category })} />
         )}
         {screen.name === 'detail' && <ProductDetailScreen productId={screen.productId} />}
         {screen.name === 'cart' && <CartScreen />}
@@ -92,11 +111,12 @@ const styles = StyleSheet.create({
     height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 16,
     backgroundColor: '#fff',
     zIndex: 2, // keeps the list header's shadow from showing over the top bar
   },
+  side: { flex: 1, alignItems: 'flex-start' },
+  sideEnd: { alignItems: 'flex-end' },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
   brand: { fontWeight: '500', fontSize: 22, letterSpacing: -0.22, color: colors.green },
   main: { flex: 1 },

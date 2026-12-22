@@ -19,7 +19,7 @@ export default function AccountScreen() {
 
   if (!ready) return <Loading />
   if (!session) {
-    return <SignInScreen title="Sign in to your account" subtitle="We'll email you a code. No password needed." />
+    return <SignInScreen title="Sign in to your account" subtitle="" />
   }
   if (!checked) return <Loading />
 

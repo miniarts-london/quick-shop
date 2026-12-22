@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Heart, House, Search, ShoppingCart, type LucideIcon } from 'lucide-react-native'
+import { Heart, Search, ShoppingCart, Store, type LucideIcon } from 'lucide-react-native'
 import { colors } from '../../shared/theme'
 
-// 'admin' (the Account screen) has no tab: it opens from the Account button in the header.
-export type Tab = 'list' | 'search' | 'favourites' | 'cart' | 'admin'
+// 'home' and 'admin' (the Account screen) have no tab: home opens from the logo and at launch,
+// admin from the Account button in the header.
+export type Tab = 'home' | 'list' | 'search' | 'favourites' | 'cart' | 'admin'
 
 const TABS: { tab: Tab; label: string; Icon: LucideIcon; flex: number }[] = [
-  { tab: 'list', label: 'Home', Icon: House, flex: 1 },
+  { tab: 'list', label: 'Shop', Icon: Store, flex: 1 },
   { tab: 'search', label: 'Search', Icon: Search, flex: 1 },
   { tab: 'favourites', label: 'Favourites', Icon: Heart, flex: 1.35 },
   { tab: 'cart', label: 'Cart', Icon: ShoppingCart, flex: 1 },
