@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../shared/supabase'
 import type { Session } from '@supabase/supabase-js'
 import SignInScreen from './SignInScreen'
-import { useStripe } from '../shared/payments'
+import { paymentsAvailable, useStripe } from '../shared/payments'
 import { showAlert } from '../shared/alert'
 import { useProducts } from '../shared/ProductsContext'
 import { colors } from '../shared/theme'
@@ -80,7 +80,7 @@ export default function CartScreen() {
     }
   }
 
-  const placeOrder = async(paymentIntentId: string, paidTotalInPence: number) => {
+  const placeOrder = async(paymentIntentId: string | null, paidTotalInPence: number) => {
     setSending(true)
     const res = await supabase.from('orders').insert({
       customer_email: session?.user.email,
@@ -107,7 +107,8 @@ export default function CartScreen() {
       `${itemCount} ${itemCount === 1 ? 'item' : 'items'}, ${totalPrice}`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Place order', onPress: payAndPlaceOrder }
+        // { text: 'Place order', onPress: payAndPlaceOrder },
+        { text: 'Place order', onPress: paymentsAvailable ? payAndPlaceOrder : () => placeOrder(null, totalInPence) }
       ]
     );
   };
@@ -142,10 +143,10 @@ export default function CartScreen() {
         <Text style={styles.orderText}>Sign out</Text>
       </Pressable>
 
-      <Text style={styles.total}>Total: {formatPrice(totalInPence)}</Text>
+      <Text style={styles.total}>{!paymentsAvailable ? 'Demo checkout: no payment is taken and nothing will be delivered' : 'Total: '} {formatPrice(totalInPence)}</Text>
       {/* TODO 7: call your confirm function here instead of placeOrder */}
       <Pressable onPress={confirmPlaceOrder} style={styles.orderButton} disabled={sending}>
-        <Text style={styles.orderText}>Place order</Text>
+        <Text style={styles.orderText}>{paymentsAvailable?'Place order':'Place demo order'}</Text>
       </Pressable>
     </View>
   )
