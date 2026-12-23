@@ -1,4 +1,3 @@
-
 //　THIS FILE IS AN EDGE FUNCTION, NOT PART OF THE APP. It runs on Supabase's servers (Deno), not in the Expo app. See README.md for how to deploy it.
 // Called by: Database Webhook on `orders` INSERT (not by the app).
 // Deployed name in Supabase: `order-email`. If you rename it, update the webhook.
@@ -83,7 +82,7 @@ export default {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: 'Quick Shop <onboarding@resend.dev>', to: [to], subject, html }),
+        body: JSON.stringify({ from: 'Quick Shop <hello@mail.miniarts.uk>', to: [to], subject, html }),
       })
       if (!res.ok) {
         console.error(await res.text());
