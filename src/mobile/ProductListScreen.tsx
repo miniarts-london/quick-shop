@@ -9,7 +9,7 @@ import AccountButton from './components/AccountButton'
 import { HeartIcon } from './components/icons'
 import { cardShadow, colors, serif } from '../shared/theme'
 
-type Filter = 'All' | 'Drinks' | 'Snacks' | 'Gear'
+export type Filter = 'All' | 'Drinks' | 'Snacks' | 'Gear'
 type Sort = 'default' | 'a-z' | 'price'
 
 const SORTS: { value: Sort; label: string; a11y?: string }[] = [

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "shop",
+    "name": "miniarts",
     "slug": "shop",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "uk.miniarts.shop",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -28,6 +29,11 @@
         "@stripe/stripe-react-native",
         {}
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fe17a5e1-fcdf-4444-87b4-94420359fffb"
+      }
+    }
   }
 }
