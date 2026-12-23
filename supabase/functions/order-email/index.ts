@@ -20,41 +20,8 @@
 
 import { withSupabase } from 'npm:@supabase/server@1'
 
-
-// Product names live in the app (src/shared/data.ts), which this function can't import.
-// A small id -> name map is enough for the emails. Copy the names over.
-//
-// TODO 10g: read the names from the `products` table instead of this map.
-//   1. Rename `_ctx` to `ctx` in the fetch line below (the _ meant "unused").
-//   2. After `const order = body.record;`:
-//        const ids = order.items.map((item: { productId: number }) => item.productId)
-//        const { data: rows, error } = await ctx.supabaseAdmin
-//          .from('products')
-//          .select('id, name, price_in_pence')
-//          .in('id', ids)
-//      This function is called by the webhook (no user), so use supabaseAdmin,
-//      the server-side client that comes with auth: 'secret'.
-//      If error: console.error it, but carry on. The "Product 3" fallback
-//      you already wrote means the emails still go out.
-//   3. Build the same id -> name lookup from the rows (Object.fromEntries, like
-//      TODO 10f) and delete the hardcoded map below.
-//   Bonus: show each line's price too, e.g. "Green tea x 2: £9.00".
-//   (Strictly the price paid could differ if you change a price later. Good
-//   enough for now; a real shop would save prices into the order itself.)
-//   Redeploy after: paste into the dashboard editor > Deploy.
-const productNames: Record<number, string> = {
-  1: 'Flat white beans',
-  2: 'Green tea',
-  3: 'Oat biscuits',
-  4: 'Dark chocolate',
-  5: 'Ceramic mug',
-  6: 'Pour-over set',
-  7: 'Sparkling water',
-  8: 'Salted almonds',
-}
-
 export default {
-  fetch: withSupabase({ auth: 'secret' }, async (req, _ctx) => {
+  fetch: withSupabase({ auth: 'secret' }, async (req, ctx) => {
 
     const body = await req.json();
 
@@ -63,12 +30,25 @@ export default {
     }
     
     const order = body.record;
+    const ids = order.items.map((item: { productId: number }) => item.productId)
+    const { data: rows, error } = await ctx.supabaseAdmin
+      .from('products')
+      .select('id, name, price_in_pence')
+      .in('id', ids)
+    if (error) {
+      // Carry on: the "Product 3" fallback below means the emails still go out.
+      console.error('Could not load product names:', error)
+    }
+    const productNames: Record<number, string> = Object.fromEntries((rows ?? []).map((r) => [r.id, r.name]))
+
+    
     const itemsText = order.items.map((item: { productId: number, quantity: number }) => {
       const productName = productNames[item.productId] || `Product ${item.productId}`;
       return `${productName} x ${item.quantity}`;
     }).join('<br>');
 
     const totalPrice = `£${(order.total_in_pence / 100).toFixed(2)}`;
+    const demoNote = order.payment_intent_id ? '' : '<br><br>This was a demo order: no payment was taken.';
 
     const apiKey = Deno.env.get('RESEND_API_KEY');
     const shopEmail = Deno.env.get('SHOP_EMAIL');
@@ -90,8 +70,8 @@ export default {
       return res.ok
     }
 
-    const customerOk = await sendEmail(order.customer_email, `Thanks for your order #${order.id}`, `Thanks for your order #${order.id}!<br>${itemsText}<br>Total: ${totalPrice}`);
-    const shopOk = await sendEmail(shopEmail, `New order #${order.id} from ${order.customer_email}`, `New order #${order.id} from ${order.customer_email}:<br>${itemsText}<br>Total: ${totalPrice}`);
+    const customerOk = await sendEmail(order.customer_email, `Thanks for your order #${order.id}`, `Thanks for your order #${order.id}!<br>${itemsText}<br>Total: ${totalPrice}${demoNote}`);
+    const shopOk = await sendEmail(shopEmail, `New order #${order.id} from ${order.customer_email}`, `New order #${order.id} from ${order.customer_email}:<br>${itemsText}<br>Total: ${totalPrice}${demoNote}`);
     if (customerOk && shopOk) { 
       return Response.json({ ok: true })
     } else {
