@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronLeft } from 'lucide-react-native'
 import { useCart } from '../shared/CartContext'
@@ -38,6 +38,25 @@ export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite
   const catalogue: Catalogue | null =
     screen.name === 'list' || screen.name === 'search' || screen.name === 'favourites' ? screen.name : null
   const activeTab: Tab = screen.name === 'detail' ? screen.from : screen.name
+
+
+  useEffect(() => {
+  if (Platform.OS !== 'android') return
+
+  const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+    if (screen.name === 'home') {
+      return false // let the OS handle it (close the app)
+    } else if (screen.name === 'detail') {
+      setScreen({ name: screen.from })
+      return true // we handled it
+    } else {
+      setScreen({ name: 'home' })
+      return true // we handled it
+    }
+  })
+
+  return () => subscription.remove()
+}, [screen])
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
