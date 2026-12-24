@@ -50,16 +50,6 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
 //   Returning Response.json({ error: ... }, { status: 400 }) is friendlier
 //   (a for...of loop makes an early return easier than inside reduce).
 //   Redeploy after: paste into the dashboard editor > Deploy.
-const pricesInPence: Record<number, number> = {
-  1: 899,
-  2: 450,
-  3: 299,
-  4: 350,
-  5: 1200,
-  6: 2400,
-  7: 199,
-  8: 425,
-}
 
 type CartLine = { productId: number; quantity: number }
 
@@ -70,6 +60,17 @@ export default {
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return Response.json({ error: 'No items' }, { status: 400 })
     }
+    const ids = body.items.map((line: CartLine) => line.productId)
+    const { data: rows, error } = await ctx.supabase
+      .from('products')
+      .select('id, price_in_pence')
+      .in('id', ids)
+    if (error) {
+      console.error('Could not load prices:', error)
+      return Response.json({ error: 'Could not load prices' }, { status: 500 })
+    }
+    const pricesInPence: Record<number, number> = Object.fromEntries(
+      rows.map((r: { id: number; price_in_pence: number }) => [r.id, r.price_in_pence]))
 
     const totalInPence = body.items.reduce((sum: number, line: CartLine) => {
       const price = pricesInPence[line.productId];

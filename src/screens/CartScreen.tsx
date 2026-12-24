@@ -139,11 +139,12 @@ export default function CartScreen() {
         }}
       />
       <Text>Signed in as {session.user.email}</Text>
-      <Pressable onPress={() => supabase.auth.signOut()} style={styles.orderButton} disabled={sending}>
+      {/* <Pressable onPress={() => supabase.auth.signOut()} style={styles.orderButton} disabled={sending}>
         <Text style={styles.orderText}>Sign out</Text>
-      </Pressable>
+      </Pressable> */}
 
-      <Text style={styles.total}>{!paymentsAvailable ? 'Demo checkout: no payment is taken and nothing will be delivered' : 'Total: '} {formatPrice(totalInPence)}</Text>
+      <Text style={styles.total}>{!paymentsAvailable ? 'Demo checkout: no payment is taken and nothing will be delivered' : 'Total: '}</Text>
+      <Text style={styles.total}>{formatPrice(totalInPence)}</Text>
       {/* TODO 7: call your confirm function here instead of placeOrder */}
       <Pressable onPress={confirmPlaceOrder} style={styles.orderButton} disabled={sending}>
         <Text style={styles.orderText}>{paymentsAvailable?'Place order':'Place demo order'}</Text>

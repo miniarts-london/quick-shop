@@ -5,7 +5,7 @@
 // The mobile screens are unchanged: this is a second layout over the same
 // data (useProducts, useCart) and the same Cart and Account screens.
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import {
   Image,
   Pressable,
@@ -69,6 +69,8 @@ export default function WebShop({ favorites, onToggleFavorite }: Props) {
   const [filter, setFilter] = useState<Filter>('All')
   const [sort, setSort] = useState<Sort>('featured')
   const [search, setSearch] = useState('')
+  // The "All products" section, so the hero button can scroll to it.
+  const productsRef = useRef<ComponentRef<typeof View>>(null)
 
   // 3 columns on smaller desktops, 4 on wide screens.
   const columns = width >= 1200 ? 4 : 3
@@ -91,6 +93,13 @@ export default function WebShop({ favorites, onToggleFavorite }: Props) {
     setFilter(category)
     setSearch('')
     setRoute({ name: 'home' })
+  }
+  // The hero button and the category tiles: pick the category, then scroll down to the products.
+  const shopCategory = (category: Filter) => {
+    setFilter(category)
+    // This file only runs in the browser, where a View is a real page element.
+    const section = productsRef.current as unknown as HTMLElement | null
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const grid = (items: Product[]) => (
@@ -148,14 +157,15 @@ export default function WebShop({ favorites, onToggleFavorite }: Props) {
       </>
     )
   } else {
-    const showLanding = filter === 'All' && !query
+    // Banner and tiles stay put whatever chip is picked, so chips never shift the page. Hidden while searching.
+    const showLanding = !query
     const heading = query ? `Results for “${search.trim()}”` : filter === 'All' ? 'All products' : filter
     body = (
       <>
-        {showLanding && <Hero products={products} onShop={() => showCategory('All')} />}
-        {showLanding && <CategoryTiles products={products} onPick={showCategory} />}
+        {showLanding && <Hero products={products} onShop={() => shopCategory('All')} />}
+        {showLanding && <CategoryTiles products={products} onPick={shopCategory} />}
 
-        <View style={styles.toolbar}>
+        <View ref={productsRef} style={styles.toolbar}>
           <View>
             <Text style={styles.sectionTitle}>{heading}</Text>
             <Text style={styles.count}>
