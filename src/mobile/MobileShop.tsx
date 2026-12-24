@@ -29,6 +29,7 @@ type Props = {
 // The phone layout: one screen at a time, with a floating bottom nav.
 export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite }: Props) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [filter, setFilter] = useState<Filter>('All')
   const { itemCount } = useCart()
   const insets = useSafeAreaInsets()
 
@@ -77,7 +78,7 @@ export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite
         {catalogue && (
           <ProductListScreen
             mode={catalogue}
-            initialFilter={'category' in screen ? screen.category : 'All'}
+            initialFilter={filter}
             onSelect={(productId) => setScreen({ name: 'detail', productId, from: catalogue })}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
@@ -88,7 +89,10 @@ export default function MobileShop({ favorites, onToggleFavorite: toggleFavorite
           />
         )}
         {screen.name === 'home' && (
-          <HomeScreen onPickCategory={(category) => setScreen({ name: 'list', category })} />
+          <HomeScreen onPickCategory={(category) => {
+            setFilter(category)
+            setScreen({ name: 'list', category })
+        }} />
         )}
         {screen.name === 'detail' && <ProductDetailScreen productId={screen.productId} />}
         {screen.name === 'cart' && <CartScreen />}
