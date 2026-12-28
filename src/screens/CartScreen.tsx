@@ -138,7 +138,7 @@ export default function CartScreen() {
           )
         }}
       />
-      <Text>Signed in as {session.user.email}</Text>
+     
       {/* <Pressable onPress={() => supabase.auth.signOut()} style={styles.orderButton} disabled={sending}>
         <Text style={styles.orderText}>Sign out</Text>
       </Pressable> */}
@@ -149,6 +149,7 @@ export default function CartScreen() {
       <Pressable onPress={confirmPlaceOrder} style={styles.orderButton} disabled={sending}>
         <Text style={styles.orderText}>{paymentsAvailable?'Place order':'Place demo order'}</Text>
       </Pressable>
+      <Text style={styles.note}>Signed in as {session.user.email}</Text>
     </View>
   )
 }
@@ -169,4 +170,5 @@ const styles = StyleSheet.create({
   orderButton: { marginTop: 16, backgroundColor: colors.green, borderRadius: 12, padding: 14, alignItems: 'center' },
   orderText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   total: { fontSize: 18, fontWeight: '700', textAlign: 'right', paddingTop: 16 },
+  note: { fontSize: 12, color: '#666', textAlign: 'center', marginTop: 8 },
 })
