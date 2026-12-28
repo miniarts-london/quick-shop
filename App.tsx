@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { CartProvider } from './src/shared/CartContext'
@@ -7,6 +7,8 @@ import { ProductsProvider } from './src/shared/ProductsContext'
 import { useIsWide } from './src/shared/useIsWide'
 import MobileShop from './src/mobile/MobileShop'
 import WebShop from './src/web/WebShop'
+import { useSession } from './src/shared/useSession'
+import { supabase } from './src/shared/supabase'
 
 // Project layout:
 //   src/shared   data, state (cart, products, session), Supabase, theme, helpers
@@ -15,10 +17,28 @@ import WebShop from './src/web/WebShop'
 //   src/web      the desktop browser layout (WebShop.web.tsx; not in the phone app)
 
 function Shop() {
-  // Hearts are kept for this session only (they aren't stored in Supabase).
-  // Kept here so they survive switching between the two layouts.
+  const { session } = useSession()
+  const userId = session?.user?.id;
   const [favorites, setFavorites] = useState<ReadonlySet<number>>(new Set())
   const isWide = useIsWide()
+
+  useEffect(() => {
+    if (!userId) {
+      setFavorites(new Set())
+      return
+    }
+    const fetchFavorites = () => {
+      supabase.from('favourites').select('product_id')
+        .then(({data,error}) => {
+          if (error) {
+            console.error('Error fetching favorites:', error)
+            return
+          }
+          setFavorites(new Set(data.map((row) => row.product_id)))
+        })
+    }
+    fetchFavorites()
+  }, [userId]);
 
   const toggleFavorite = (id: number) =>
     setFavorites((prev) => {
